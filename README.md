@@ -1,6 +1,6 @@
 # signotec-stpadserver-bridge
 
-> Copyright © 2026 Florian Hesse, [comnic IT](https://comnic-it.de) · License: MIT (see [`LICENSE`](LICENSE))
+> Copyright © 2026 Florian Hesse / [Comnic-IT](https://comnic-it.de) · License: MIT (see [`LICENSE`](LICENSE))
 
 Docker image that runs signoPAD-API/Web 3.5.0 (Windows build) under Wine
 on a Linux host. The Linux server then acts as a central WSS endpoint for a
@@ -44,6 +44,18 @@ To set up everything at once, including systemd and the Apache reverse proxy:
 sudo bash install.sh
 ```
 
+`install.sh` injects the reverse-proxy snippet into an existing Apache SSL
+vhost. By default this is `/etc/apache2/sites-enabled/default-ssl.conf`.
+If your vhost lives in a different file, set `APACHE_SITE`:
+
+```bash
+sudo APACHE_SITE=/etc/apache2/sites-enabled/my-site-ssl.conf bash install.sh
+```
+
+If the file does not exist, the script skips the snippet and prints a
+warning. `SIGNOTEC_IMAGE_TAG` changes the image tag (default
+`signotec-stpadserver:wine`); the systemd unit is installed with the same tag.
+
 ## What happens during `docker build`
 
 The Dockerfile has two stages:
@@ -66,7 +78,7 @@ without TLS. Apache or Nginx handles TLS with your existing certificate.
 ## TLS reverse proxy
 
 Example snippet for an Apache 2 SSL vhost (see
-[`apache/orbit-ssl-signotec.snippet`](apache/orbit-ssl-signotec.snippet)):
+[`apache/ssl-signotec.snippet`](apache/ssl-signotec.snippet)):
 
 ```apache
 ProxyPass        /signotec-ws/ ws://127.0.0.1:49494/
@@ -99,12 +111,12 @@ sudo systemctl restart signotec-stpadserver
 | `Dockerfile`                                  | Multi-stage build: extract installer + runtime   |
 | `wine-entrypoint.sh`                          | Wine prefix init + server start                  |
 | `systemd/signotec-stpadserver.service`        | systemd unit for auto-start                      |
-| `apache/orbit-ssl-signotec.snippet`                 | Example reverse-proxy snippet for Apache         |
+| `apache/ssl-signotec.snippet`                 | Example reverse-proxy snippet for Apache         |
 | `install.sh`                                  | Full setup script (sudo)                         |
 
 ## License
 
-Code in this repository: MIT, © 2026 Florian Hesse / comnic IT
+Code in this repository: MIT, © 2026 Florian Hesse / Comnic-IT
 (https://comnic-it.de).
 
 The signotec binaries fetched at build time belong to

@@ -1,6 +1,6 @@
 # signotec STPadServer (Windows build) running under Wine on Linux.
 #
-# Copyright (c) 2026 Florian Hesse — comnic IT (https://comnic-it.de)
+# Copyright (c) 2026 Florian Hesse / Comnic-IT (https://comnic-it.de)
 # License: MIT (see LICENSE in the same directory)
 #
 # Build phases:

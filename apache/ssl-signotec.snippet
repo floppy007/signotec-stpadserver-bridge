@@ -1,0 +1,5 @@
+    # WSS reverse proxy for the signotec STPadServer (container on 127.0.0.1:49494).
+    # The Wine container speaks plain WS, so no certificate setup under Wine is
+    # needed. Apache terminates TLS with the certificate of this vhost.
+    ProxyPass        /signotec-ws/ ws://127.0.0.1:49494/
+    ProxyPassReverse /signotec-ws/ ws://127.0.0.1:49494/

@@ -1,5 +1,5 @@
 [Unit]
-Description=signotec STPadServer (Wine + Windows-Build) for orbit-signotec-bridge
+Description=signotec STPadServer bridge (Wine)
 Requires=docker.service
 After=docker.service network-online.target
 Wants=network-online.target
@@ -13,7 +13,7 @@ ExecStartPre=-/usr/bin/docker rm -f signotec-stpadserver
 ExecStart=/usr/bin/docker run --rm --name signotec-stpadserver \
     --network host \
     -e TZ=Europe/Berlin \
-    signotec-wine:bundled \
+    signotec-stpadserver:wine \
     127.0.0.1 49494
 ExecStop=/usr/bin/docker stop -t 5 signotec-stpadserver
 

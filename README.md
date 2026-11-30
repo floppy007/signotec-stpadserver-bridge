@@ -4,7 +4,7 @@
 
 Docker image that runs signoPAD-API/Web 3.5.0 (Windows build) under Wine
 on a Linux host. The Linux server then acts as a central WSS endpoint for a
-LAN-attached signotec pad (Sigma / Omega / Gamma / Delta / Alpha / Zeta).
+LAN-connected signotec pad (Sigma / Omega / Gamma / Delta / Alpha / Zeta).
 
 Browser clients talk HTTPS/WSS to a TLS-terminating reverse proxy of your
 choice (Apache, Nginx, Caddy, …). The proxy forwards WS traffic into the
@@ -99,10 +99,10 @@ sudo systemctl restart signotec-stpadserver
 | `Dockerfile`                                  | Multi-stage build: extract installer + runtime   |
 | `wine-entrypoint.sh`                          | Wine prefix init + server start                  |
 | `systemd/signotec-stpadserver.service`        | systemd unit for auto-start                      |
-| `apache/orbit-ssl-signotec.snippet`           | Example reverse-proxy snippet for Apache         |
+| `apache/orbit-ssl-signotec.snippet`                 | Example reverse-proxy snippet for Apache         |
 | `install.sh`                                  | Full setup script (sudo)                         |
 
-## License / contributors
+## License
 
 Code in this repository: MIT, © 2026 Florian Hesse / comnic IT
 (https://comnic-it.de).

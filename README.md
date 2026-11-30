@@ -1,36 +1,34 @@
 # signotec-stpadserver-bridge
 
-> Copyright © 2026 Florian Hesse — [comnic IT](https://comnic-it.de) · License: MIT (see [`LICENSE`](LICENSE))
+> Copyright © 2026 Florian Hesse, [comnic IT](https://comnic-it.de) · License: MIT (see [`LICENSE`](LICENSE))
 
-Docker image that runs **signoPAD-API/Web 3.5.0 (Windows build) under Wine**
-on a Linux host. Turns any Linux server into a central WSS endpoint for a
+Docker image that runs signoPAD-API/Web 3.5.0 (Windows build) under Wine
+on a Linux host. The Linux server then acts as a central WSS endpoint for a
 LAN-attached signotec pad (Sigma / Omega / Gamma / Delta / Alpha / Zeta).
 
 Browser clients talk HTTPS/WSS to a TLS-terminating reverse proxy of your
-choice (Apache, Nginx, Caddy, …), WS traffic gets proxied into the
+choice (Apache, Nginx, Caddy, …). The proxy forwards WS traffic into the
 container, and the container speaks TCP/IP to the pad on the LAN.
 
 ## Why not the official Linux build?
 
-signotec does ship `signoPAD-API/Web` for Linux as well
+signotec also ships `signoPAD-API/Web` for Linux
 (`signoPAD-API_Web_Linux_3.5.0.zip`), but that build only implements
-**Default mode**. Default mode can capture a signature, but **cannot
-display a PDF on the pad** — the recipient just sees a bare "please sign"
-screen. That defeats the whole reason for buying a large Delta 10.1 in
-the first place.
+Default mode. Default mode can capture a signature but cannot display a
+PDF on the pad, so the signer only sees a bare "please sign" screen. For
+a large Delta 10.1, showing the document is the main reason to buy it.
 
-The **Windows build** of `signoPAD-API/Web` implements the full
-**API mode**: load PDF onto the pad, scroll, sign directly on the
-document. Exactly what most workflows actually need.
+The Windows build of `signoPAD-API/Web` implements the full API mode:
+load a PDF onto the pad, scroll, and sign directly on the document.
 
-The fix: pack the Windows build into an Ubuntu + Wine container and run
-it on the Linux server. In hands-on testing, every relevant command
-goes through cleanly: `searchForPads(IP=...)`, `Device.open`, `Pdf.load`,
+This image packs the Windows build into an Ubuntu + Wine container that
+runs on the Linux server. In hands-on testing every relevant command
+worked: `searchForPads(IP=...)`, `Device.open`, `Pdf.load`,
 `Display.setPDF`, `Signature.confirm`, `Signature.saveAsStream`.
 
 ## Build & run
 
-Only the host needs `docker` — the Dockerfile fetches and extracts the
+The host only needs `docker`. The Dockerfile downloads and extracts the
 signotec installer itself.
 
 ```bash
@@ -40,7 +38,7 @@ docker build -t signotec-stpadserver:wine .
 docker run --rm --network host signotec-stpadserver:wine 0.0.0.0 49494
 ```
 
-Or in one go, including systemd + Apache reverse proxy:
+To set up everything at once, including systemd and the Apache reverse proxy:
 
 ```bash
 sudo bash install.sh
@@ -48,24 +46,22 @@ sudo bash install.sh
 
 ## What happens during `docker build`
 
-The Dockerfile is multi-stage:
+The Dockerfile has two stages:
 
-* **Stage 1 (extract)** — downloads
+* Stage 1 (extract) downloads
   `signotec_signoPAD-API_Web_3.5.0.exe` from
   [downloads.signotec.com](https://downloads.signotec.com/signoPAD-API_Web/),
-  briefly runs the InstallShield wrapper under Wine to obtain the inner
-  MSI, then unpacks `MSI → Data1.cab → flat binary list`. **No** signotec
-  binaries are committed to this repo — they're fetched directly from
-  the vendor on every build.
-* **Stage 2 (runtime)** — Ubuntu 22.04 Jammy + Wine 32/64 + the
-  extracted binaries. `WINEDLLOVERRIDES` forces Wine to load the native
-  MSVC runtime DLLs that ship with signotec (their Boost.Asio uses
-  `?_Throw_Cpp_error@std`, which is missing from Wine's own `msvcp140`
-  stub).
+  briefly runs the InstallShield wrapper under Wine to get the inner
+  MSI, then unpacks `MSI → Data1.cab → flat binary list`. The repo
+  contains no signotec binaries; every build fetches them from the
+  vendor.
+* Stage 2 (runtime) is Ubuntu 22.04 Jammy + Wine 32/64 + the
+  extracted binaries. `WINEDLLOVERRIDES` makes Wine load the native
+  MSVC runtime DLLs that ship with signotec, because their Boost.Asio uses
+  `?_Throw_Cpp_error@std`, which Wine's own `msvcp140` stub lacks.
 
-The container listens on `0.0.0.0:49494` by default and speaks **plain
-WS** (no TLS — TLS termination is delegated to Apache/Nginx with your
-existing certificate).
+By default the container listens on `0.0.0.0:49494` and speaks plain WS
+without TLS. Apache or Nginx handles TLS with your existing certificate.
 
 ## TLS reverse proxy
 
@@ -77,16 +73,16 @@ ProxyPass        /signotec-ws/ ws://127.0.0.1:49494/
 ProxyPassReverse /signotec-ws/ ws://127.0.0.1:49494/
 ```
 
-Browsers then connect to `wss://<host>/signotec-ws/` — your own TLS
-certificate, your own origin. Works for multiple hostnames or IPs
-without having to reconfigure the pad server.
+Browsers then connect to `wss://<host>/signotec-ws/` with your own TLS
+certificate and origin. This works for multiple hostnames or IPs
+without reconfiguring the pad server.
 
 ## Client-side code
 
 The browser loads signotec's official `STPadServerLib-3.5.0.js` and
-connects through the TLS endpoint. From a JavaScript perspective the
-result is identical to a station-PC setup with a USB-attached pad —
-same API mode, same `Pdf.load` + `Display.setPDF` flow.
+connects through the TLS endpoint. For the JavaScript code this behaves
+the same as a station PC with a USB-attached pad: same API mode, same
+`Pdf.load` + `Display.setPDF` flow.
 
 ## Operations
 
@@ -111,7 +107,7 @@ sudo systemctl restart signotec-stpadserver
 Code in this repository: MIT, © 2026 Florian Hesse / comnic IT
 (https://comnic-it.de).
 
-The signotec binaries fetched at build time are property of
+The signotec binaries fetched at build time belong to
 [signotec GmbH](https://www.signotec.com) and are subject to their own
-license terms — they are not stored in this repo, but downloaded fresh
-from the signotec download portal on every build.
+license terms. They are not stored in this repo; every build downloads
+them from the signotec download portal.
